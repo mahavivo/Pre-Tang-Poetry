@@ -1,0 +1,204 @@
+/* 阅读配色：日间 / 夜间 */
+:root {
+  --sidebar-width: 240px;
+  --sidebar-gap: 12px;
+  --background: #fff;
+  --text: #05021a;
+  --panel: #f8f9fb;
+  --border: #e1e4ea;
+  --muted: #737a87;
+  --title: #211df3;
+  --intro: #069;
+  --bio: #e65058;
+  --note: #888;
+  --citation: #b38ab3;
+}
+body.night {
+  --background: #22251f;
+  --text: #e0ddcf;
+  --panel: #252b35;
+  --border: #424956;
+  --muted: #a2a9b5;
+  --title: #9caaff;
+  --intro: #83c4e8;
+  --bio: #ff9292;
+  --note: #a6a6a6;
+  --citation: #c7a4c7;
+}
+
+/* 基础与阅读工具 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "中华书局宋体00平面", "宋体", "SimSun", serif;
+  font-size: 16px;
+}
+a { color: var(--intro); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select {
+  font: 14px system-ui;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+button { padding: 6px 9px; cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--intro); }
+button:hover { border-color: var(--intro); }
+:focus-visible { outline: 2px solid var(--intro); outline-offset: 2px; }
+
+/* 侧栏与版心 */
+#sidebar {
+  position: fixed;
+  inset: var(--sidebar-gap) auto var(--sidebar-gap) var(--sidebar-gap);
+  width: var(--sidebar-width);
+  overflow: auto;
+  padding: 54px 14px 24px;
+  z-index: 2;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  font: 14px/1.5 system-ui;
+}
+.book-name { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+.book-credit { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.marker-control { display: block; font-size: 13px; margin: 10px 0 16px; }
+#query { width: 100%; padding: 9px; }
+#kind { width: 100%; margin: 8px 0; padding: 6px; }
+#status { font-size: 12px; color: var(--muted); margin: 5px 0; }
+#toc a { display: block; padding: 5px 0; }
+#toc .toc-row { display: flex; align-items: baseline; gap: 4px; }
+#toc .toc-row > a { flex: 1; min-width: 0; }
+#toc .toc-toggle {
+  flex: 0 0 22px;
+  width: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+}
+#toc .toc-plain { padding-left: 26px; }
+#toc .toc-authors { margin: 0 0 6px 26px; padding-left: 10px; border-left: 1px solid var(--border); }
+#toc .toc-authors a { font-size: 13px; overflow-wrap: anywhere; }
+#toc .toc-empty { display: block; padding: 5px 0; color: var(--muted); font-size: 13px; }
+#main { margin: 0 0 0 calc(var(--sidebar-width) + var(--sidebar-gap)); padding: 32px 24px 80px; }
+.reading-column { max-width: 960px; margin: auto; }
+#sidebar-toggle {
+  position: fixed;
+  top: calc(var(--sidebar-gap) + 10px);
+  left: calc(var(--sidebar-gap) + var(--sidebar-width) - 50px);
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text);
+  background: transparent;
+}
+#sidebar-toggle:hover, #sidebar-toggle:focus-visible { color: var(--text); background: var(--border); }
+#sidebar-toggle svg { display: block; }
+#sidebar-toggle .sidebar-toggle-label { display: none; }
+#sidebar-toggle .sidebar-icon-open { display: none; }
+body.sidebar-collapsed #sidebar-toggle .sidebar-icon-close { display: none; }
+body.sidebar-collapsed #sidebar-toggle .sidebar-icon-open { display: block; }
+body.sidebar-collapsed #sidebar { transform: translateX(-100%); visibility: hidden; }
+body.sidebar-collapsed #sidebar-toggle {
+  left: var(--sidebar-gap);
+  width: auto;
+  min-width: 94px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+}
+body.sidebar-collapsed #sidebar-toggle .sidebar-toggle-label { display: inline; font-size: 15px; font-weight: 600; }
+body.sidebar-collapsed #sidebar-toggle:hover, body.sidebar-collapsed #sidebar-toggle:focus-visible { background: var(--border); }
+body.sidebar-collapsed #main { margin-left: 0; padding-top: 80px; }
+#reader-info {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font: 12px/1.6 system-ui;
+}
+
+/* 正文与七类内容；原始换行和所有标记保留 */
+#book {
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#book .page {
+  font-family: "中华书局宋体00平面", "宋体", "SimSun", serif;
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: .08em;
+}
+#book h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5em;
+  font-weight: 400;
+  font-family: "Microsoft JhengHei", "微软雅黑", sans-serif;
+}
+#book .author {
+  color: var(--text);
+  font-family: "Source Han Sans", "Microsoft YaHei", sans-serif;
+  font-weight: 400;
+}
+#book .bio {
+  color: var(--bio);
+  font-family: "楷体", "KaiTi", "STKaiti", serif;
+  font-size: .93em;
+}
+#book .title {
+  color: var(--title);
+  font-family: "Microsoft JhengHei", "微软雅黑", sans-serif;
+  font-size: 1.2em;
+  font-weight: 400;
+}
+#book .intro {
+  color: var(--intro);
+  font-family: "宋体", "SimSun", "Times New Roman", serif;
+  font-size: .90em;
+}
+#book .note {
+  color: var(--note);
+  font-family: "宋体", "SimSun", "Times New Roman", serif;
+  font-size: .75em;
+}
+#book .citation {
+  color: var(--citation);
+  font-family: "宋体", "SimSun", "Times New Roman", serif;
+  font-size: .80em;
+}
+#book :is(.note, .intro, .bio, .citation) :is(.note, .intro, .bio, .citation) {
+  font-size: 1em;
+}
+.hide-markers .marker { display: none; }
+
+@media (max-width: 700px) {
+  #main { padding: 52px 20px 60px; }
+}
+@media print {
+  #sidebar, #sidebar-toggle, #reader-info { display: none; }
+  #main { margin: 0; padding: 0; }
+  body.sidebar-collapsed #main { padding: 0; }
+  body.night { --background: #fff; --text: #05021a; }
+}
